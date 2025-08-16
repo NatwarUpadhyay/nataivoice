@@ -24,3 +24,24 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Global dynamic hover border effect for card-like boxes */
+/* Applies to any element that uses a gradient background, has a border and is rounded */
+[class*="bg-gradient-to-"][class*="border"][class*="rounded"],
+.card-hover {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  will-change: border-color, box-shadow, transform;
+}
+
+[class*="bg-gradient-to-"][class*="border"][class*="rounded"]:hover,
+.card-hover:hover {
+  /* Purple hover border, subtle glow, slight lift */
+  border-color: rgba(124, 58, 237, 0.7); /* ~ #7c3aed */
+  box-shadow: 0 12px 28px rgba(124, 58, 237, 0.22);
+  transform: translateY(-2px);
+}
+
+/* Ensure default border for card-like elements if not already defined */
+[class*="bg-gradient-to-"][class*="rounded"]:not([class*="border"]) {
+  border: 1px solid rgba(55, 65, 81, 0.3); /* ~ #374151/30 */
+}
