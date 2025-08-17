@@ -5,7 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export default function Contact() {
-  const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
+  const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "", preferredDemo: "" });
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
@@ -15,14 +15,25 @@ export default function Contact() {
     setIsLoading(true);
     setError("");
     try {
+      const payload = {
+        name: formData.name,
+        email: formData.email,
+        subject: formData.subject,
+        message:
+          formData.message +
+          (formData.preferredDemo
+            ? `\n\n---\nPreferred Demo Time: ${new Date(formData.preferredDemo).toLocaleString()}`
+            : ""),
+      };
+
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
       if (res.ok) {
         setSuccess(true);
-        setFormData({ name: "", email: "", subject: "", message: "" });
+        setFormData({ name: "", email: "", subject: "", message: "", preferredDemo: "" });
       } else {
         const data = await res.json();
         setError(data.error || "Something went wrong");
@@ -101,13 +112,30 @@ export default function Contact() {
               </div>
               <div>
                 <label className="block text-[#e0e7ff] mb-2">Subject *</label>
-                <input
-                  type="text"
+                <select
                   required
                   className="w-full px-4 py-3 bg-[#0f0f1a] border border-[#374151] rounded-lg text-[#e0e7ff] focus:border-[#7c3aed] focus:outline-none"
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                >
+                  <option value="">Select a subject</option>
+                  <option value="Sales / Quick Demo">Sales / Quick Demo</option>
+                  <option value="Technical Support">Technical Support</option>
+                  <option value="Billing">Billing</option>
+                  <option value="Partnerships">Partnerships</option>
+                  <option value="General Inquiry">General Inquiry</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[#e0e7ff] mb-2">Preferred Demo Time</label>
+                <input
+                  type="datetime-local"
+                  className="w-full px-4 py-3 bg-[#0f0f1a] border border-[#374151] rounded-lg text-[#e0e7ff] focus:border-[#7c3aed] focus:outline-none"
+                  value={formData.preferredDemo}
+                  onChange={(e) => setFormData({ ...formData, preferredDemo: e.target.value })}
                 />
+                <p className="text-xs text-[#9aa2b1] mt-1">Optional. Pick when you're available for a quick demo. We'll try to accommodate.</p>
               </div>
               <div>
                 <label className="block text-[#e0e7ff] mb-2">Message *</label>
