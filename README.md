@@ -1,6 +1,6 @@
 # NatAIVoice
 
-NatAIVoice is an AI-powered customer service SaaS built with Next.js, Prisma, NextAuth, and Tailwind CSS. The app combines a polished marketing site with authentication, a trial-based dashboard, support workflows, OTP verification, and admin-oriented API endpoints.
+NatAIVoice is an AI-powered customer service SaaS built with Next.js, Prisma, NextAuth, and Tailwind CSS. It is structured as a real product application with customer onboarding, trial provisioning, support ticketing, admin operations, OTP flows, and backend service integrations, not just a marketing frontend.
 
 ## What This Project Includes
 
@@ -23,6 +23,24 @@ NatAIVoice is an AI-powered customer service SaaS built with Next.js, Prisma, Ne
 - bcryptjs for password hashing
 - Resend for outbound email
 - ioredis for OTP storage
+
+## Product Integrations
+
+Implemented in this repo:
+
+- NextAuth for credentials-based login
+- Prisma for users, sessions, purchases, and support tickets
+- Redis / ioredis for OTP storage and verification
+- Resend for support and OTP email delivery
+
+Planned or typical voice-channel integrations for a product like this:
+
+- Twilio for telephony, call routing, and SMS workflows
+- ElevenLabs for AI voice generation and speech output
+- OpenAI for orchestration, conversation logic, or agent reasoning
+- Deepgram for transcription or speech-to-text pipelines
+
+These vendors are the kinds of services NatAIVoice is designed to connect to when the voice automation layer is wired in.
 
 ## Key Routes
 
@@ -137,6 +155,7 @@ prisma/               Prisma schema, seed script, and local SQLite database
 - The dashboard reads the authenticated session and shows trial status.
 - The contact form creates support tickets and sends confirmation emails when Resend is configured.
 - OTP endpoints store codes in Redis when available and fall back to an in-memory dev store.
+- The admin dashboard manages users, purchases, and support tickets from the database.
 
 ## Notes For Production
 
