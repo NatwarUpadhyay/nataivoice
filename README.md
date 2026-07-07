@@ -33,6 +33,11 @@ Implemented in this repo:
 - Redis / ioredis for OTP storage and verification
 - Resend for support and OTP email delivery
 
+Scaffolded in the codebase:
+
+- Twilio integration skeletons in [src/lib/integrations/twilio.ts](src/lib/integrations/twilio.ts)
+- ElevenLabs integration skeletons in [src/lib/integrations/elevenlabs.ts](src/lib/integrations/elevenlabs.ts)
+
 Planned or typical voice-channel integrations for a product like this:
 
 - Twilio for telephony, call routing, and SMS workflows
@@ -106,6 +111,16 @@ RESEND_API_KEY="your-resend-api-key"
 
 `REDIS_URL` and `RESEND_API_KEY` are optional for local development, but they enable OTP delivery and support email sending in a real environment.
 
+For the voice integration skeletons, you will also want these environment variables when you start wiring the SDKs:
+
+```bash
+TWILIO_ACCOUNT_SID=""
+TWILIO_AUTH_TOKEN=""
+TWILIO_PHONE_NUMBER=""
+ELEVENLABS_API_KEY=""
+ELEVENLABS_VOICE_ID=""
+```
+
 ### 3. Prepare the database
 
 ```bash
@@ -156,6 +171,7 @@ prisma/               Prisma schema, seed script, and local SQLite database
 - The contact form creates support tickets and sends confirmation emails when Resend is configured.
 - OTP endpoints store codes in Redis when available and fall back to an in-memory dev store.
 - The admin dashboard manages users, purchases, and support tickets from the database.
+- Twilio and ElevenLabs are represented as integration skeletons so the voice stack can be wired in without changing the product structure.
 
 ## Notes For Production
 
