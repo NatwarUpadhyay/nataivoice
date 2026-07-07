@@ -1,36 +1,150 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NatAIVoice
+
+NatAIVoice is an AI-powered customer service SaaS built with Next.js, Prisma, NextAuth, and Tailwind CSS. The app combines a polished marketing site with authentication, a trial-based dashboard, support workflows, OTP verification, and admin-oriented API endpoints.
+
+## What This Project Includes
+
+- A marketing homepage with hero, industry showcase, about, features, pricing, and contact sections.
+- Industry landing pages for healthcare, real estate, e-commerce, financial services, education, and SaaS.
+- Credentials-based authentication with NextAuth.
+- User signup flow that starts a 3-day trial automatically.
+- Dashboard and admin areas backed by Prisma models.
+- Support ticket submission with email confirmation through Resend when configured.
+- OTP send and verification routes with Redis support and a dev fallback.
+
+## Tech Stack
+
+- Next.js 15 App Router
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- Prisma ORM with SQLite by default
+- NextAuth for authentication
+- bcryptjs for password hashing
+- Resend for outbound email
+- ioredis for OTP storage
+
+## Key Routes
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Main landing page |
+| `/about` | Company and founder story |
+| `/features` | Product capability overview |
+| `/pricing` | Starter, Professional, and Enterprise plans |
+| `/contact` | Support and sales form |
+| `/login` | Sign-in page |
+| `/signup` | Trial signup page |
+| `/dashboard` | Authenticated user dashboard |
+| `/admin` | Admin area |
+| `/healthcare` | Industry landing page |
+| `/real-estate` | Industry landing page |
+| `/ecommerce` | Industry landing page |
+| `/financial` | Industry landing page |
+| `/education` | Industry landing page |
+| `/saas` | Industry landing page |
+| `/privacy` | Privacy policy |
+| `/terms` | Terms of service |
+| `/cookies` | Cookie policy |
+| `/accessibility` | Accessibility statement |
+| `/help` | Help page |
+| `/sitemap` | Site map page |
+
+## API Routes
+
+| Route | Purpose |
+| --- | --- |
+| `/api/auth/[...nextauth]` | NextAuth credentials login |
+| `/api/signup` | Creates a new user and starts the trial |
+| `/api/contact` | Saves support tickets and sends confirmation email |
+| `/api/send-otp` | Generates and sends an OTP code |
+| `/api/verify-otp` | Validates an OTP code |
+| `/api/admin/stats` | Admin statistics endpoint |
+| `/api/admin/dashboard-data` | Admin dashboard data endpoint |
+| `/api/admin/users/[id]` | Admin user management endpoint |
+| `/api/admin/tickets/[id]` | Admin support ticket endpoint |
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment variables
+
+Create a `.env` file in the project root and add the variables below.
+
+```bash
+DATABASE_URL="file:./dev.db"
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="your-production-secret"
+REDIS_URL="redis://localhost:6379"
+RESEND_API_KEY="your-resend-api-key"
+```
+
+`DATABASE_URL` is required. The project uses SQLite locally by default, but the Prisma schema is ready to be switched to PostgreSQL for production.
+
+`REDIS_URL` and `RESEND_API_KEY` are optional for local development, but they enable OTP delivery and support email sending in a real environment.
+
+### 3. Prepare the database
+
+```bash
+npx prisma generate
+npx prisma db push
+```
+
+If you want sample users or demo data, run the seed script after the database is ready:
+
+```bash
+npm run seed
+```
+
+### 4. Start the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Build the app for production |
+| `npm run start` | Run the production build |
+| `npm run lint` | Run ESLint |
+| `npm run seed` | Seed the Prisma database |
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```text
+src/
+	app/                App Router pages and API routes
+	components/         Reusable UI sections
+	styles/             Legacy global styles and Bootstrap assets
+public/images/        Brand and marketing assets
+prisma/               Prisma schema, seed script, and local SQLite database
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Core Behaviors
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- The homepage highlights NatAIVoice as a customer engagement and voice AI product.
+- The signup flow creates a user with a 3-day trial window.
+- The dashboard reads the authenticated session and shows trial status.
+- The contact form creates support tickets and sends confirmation emails when Resend is configured.
+- OTP endpoints store codes in Redis when available and fall back to an in-memory dev store.
 
-## Deploy on Vercel
+## Notes For Production
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Set `NEXTAUTH_SECRET` and `NEXTAUTH_URL` before deploying.
+- Replace the SQLite datasource with PostgreSQL in `prisma/schema.prisma` when moving to production.
+- Configure `REDIS_URL` for reliable OTP storage.
+- Configure `RESEND_API_KEY` and a verified sender domain for outgoing emails.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## License
+
+MIT License. See [LICENSE](LICENSE).
