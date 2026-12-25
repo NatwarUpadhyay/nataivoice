@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import Redis from "ioredis";
+import { getOtpStore } from "@/lib/otp-store";
 
 export const runtime = "nodejs";
-
-const redis = new Redis(process.env.REDIS_URL || "redis://localhost:6379");
-const memoryStore = new Map<string, { otp: string; expires: number }>();
 
 export async function POST(request: NextRequest) {
   try {
@@ -12,25 +9,15 @@ export async function POST(request: NextRequest) {
     if (!email || !otp) {
       return NextResponse.json({ error: "Email and OTP are required" }, { status: 400 });
     }
-    const key = `otp:${email}`;
-    let storedOTP: string | null = null;
-    try {
-      storedOTP = await redis.get(key);
-    } catch (e) {
-      const record = memoryStore.get(email);
-      if (record && record.expires > Date.now()) storedOTP = record.otp;
-    }
 
-    if (!storedOTP || storedOTP !== otp) {
+    const store = await getOtpStore();
+    const storedOTP = await store.get(email);
+
+    if (!storedOTP || storedOTP !== String(otp)) {
       return NextResponse.json({ error: "Invalid or expired OTP" }, { status: 400 });
     }
 
-    try {
-      await redis.del(key);
-    } catch (e) {
-      memoryStore.delete(email);
-    }
-
+    await store.del(email);
     return NextResponse.json({ message: "OTP verified successfully" });
   } catch (error) {
     console.error("Verify OTP error:", error);

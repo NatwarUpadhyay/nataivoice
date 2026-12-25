@@ -1,17 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
-import Redis from "ioredis";
+import { generateOtp, getOtpStore } from "@/lib/otp-store";
 
 export const runtime = "nodejs";
 
 const resendClient = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
-const redis = new Redis(process.env.REDIS_URL || "redis://localhost:6379");
-// Dev-safe in-memory fallback (expires in 10 minutes)
-const memoryStore = new Map<string, { otp: string; expires: number }>();
-
-function generateOTP(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
-}
 
 export async function POST(request: NextRequest) {
   try {
@@ -20,14 +13,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Email is required" }, { status: 400 });
     }
 
-    const otp = generateOTP();
-
-    // Try Redis, otherwise fallback to in-memory store
-    try {
-      await redis.setex(`otp:${email}`, 600, otp);
-    } catch (e) {
-      memoryStore.set(email, { otp, expires: Date.now() + 10 * 60 * 1000 });
-    }
+    const otp = generateOtp();
+    const store = await getOtpStore();
+    await store.set(email, otp, 600);
 
     const subject = `Your NatAIVoice ${type === 'signup' ? 'Verification' : 'Login'} Code`;
     const html = `
@@ -63,13 +51,14 @@ export async function POST(request: NextRequest) {
       console.log(`[DEV] OTP for ${email}: ${otp}`);
     }
 
-    const payload: any = { message: "OTP sent successfully" };
+    const payload: { message: string; devOtp?: string } = { message: "OTP sent successfully" };
     if (!resendClient) {
       payload.devOtp = otp;
     }
     return NextResponse.json(payload);
-  } catch (error: any) {
-    console.error("Send OTP error:", error?.message || error);
-    return NextResponse.json({ error: error?.message || "Failed to send OTP" }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to send OTP";
+    console.error("Send OTP error:", message);
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

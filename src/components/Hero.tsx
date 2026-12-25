@@ -7,8 +7,10 @@ export default function Hero() {
   const particlesRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Simple floating animation for demo (can be replaced with a library for more complex effects)
-    const particles = particlesRef.current?.querySelectorAll('.particle');
-    if (!particles) return;
+    const particles = particlesRef.current
+      ? Array.from(particlesRef.current.querySelectorAll<HTMLElement>('.particle'))
+      : [];
+    if (particles.length === 0) return;
     let frame = 0;
     let raf: number;
     function animate() {
@@ -17,7 +19,7 @@ export default function Hero() {
         const angle = (frame / 60 + i) * 0.7;
         const x = Math.sin(angle) * 10;
         const y = Math.cos(angle) * 8;
-        (el as HTMLElement).style.transform = `translate(${x}px, ${y}px)`;
+        el.style.transform = `translate(${x}px, ${y}px)`;
       });
       raf = requestAnimationFrame(animate);
     }

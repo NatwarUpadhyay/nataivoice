@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
@@ -10,7 +11,7 @@ export default function Sitemap() {
           <h1 className="text-4xl font-bold text-[#e0e7ff] mb-8">Sitemap</h1>
           <div className="bg-gradient-to-br from-[#1a1033] to-[#0f0f1a] p-8 rounded-xl border border-[#374151]">
             <ul className="text-[#c7d2fe] space-y-2">
-              <li><a className="hover:text-[#a855f7]" href="/">Home</a></li>
+              <li><Link className="hover:text-[#a855f7]" href="/">Home</Link></li>
               <li><a className="hover:text-[#a855f7]" href="/features">Features</a></li>
               <li><a className="hover:text-[#a855f7]" href="/pricing">Pricing</a></li>
               <li><a className="hover:text-[#a855f7]" href="/about">About</a></li>

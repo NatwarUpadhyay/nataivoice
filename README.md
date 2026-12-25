@@ -1,185 +1,151 @@
 # NatAIVoice
 
-NatAIVoice is an AI-powered customer service SaaS built with Next.js, Prisma, NextAuth, and Tailwind CSS. It is structured as a real product application with customer onboarding, trial provisioning, support ticketing, admin operations, OTP flows, and backend service integrations, not just a marketing frontend.
+[![CI](https://github.com/NatwarUpadhyay/nataivoice/actions/workflows/ci.yml/badge.svg)](https://github.com/NatwarUpadhyay/nataivoice/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs)](https://nextjs.org)
 
-## What This Project Includes
+NatAIVoice is a customer service SaaS starter built with Next.js, Prisma,
+NextAuth, Tailwind CSS, and Redis. It has a marketing site, industry landing
+pages, trial signup, a user dashboard, an admin area, support tickets, and
+email OTP verification.
 
-- A marketing homepage with hero, industry showcase, about, features, pricing, and contact sections.
-- Industry landing pages for healthcare, real estate, e-commerce, financial services, education, and SaaS.
-- Credentials-based authentication with NextAuth.
-- User signup flow that starts a 3-day trial automatically.
-- Dashboard and admin areas backed by Prisma models.
-- Support ticket submission with email confirmation through Resend when configured.
-- OTP send and verification routes with Redis support and a dev fallback.
+## What works today
 
-## Tech Stack
-
-- Next.js 15 App Router
-- React 19
-- TypeScript
-- Tailwind CSS 4
-- Prisma ORM with SQLite by default
-- NextAuth for authentication
-- bcryptjs for password hashing
-- Resend for outbound email
-- ioredis for OTP storage
-
-## Product Integrations
-
-Implemented in this repo:
-
-- NextAuth for credentials-based login
-- Prisma for users, sessions, purchases, and support tickets
-- Redis / ioredis for OTP storage and verification
-- Resend for support and OTP email delivery
-
-Scaffolded in the codebase:
-
-- Twilio integration skeletons in [src/lib/integrations/twilio.ts](src/lib/integrations/twilio.ts)
-- ElevenLabs integration skeletons in [src/lib/integrations/elevenlabs.ts](src/lib/integrations/elevenlabs.ts)
-
-Planned or typical voice-channel integrations for a product like this:
-
-- Twilio for telephony, call routing, and SMS workflows
-- ElevenLabs for AI voice generation and speech output
-- OpenAI for orchestration, conversation logic, or agent reasoning
-- Deepgram for transcription or speech-to-text pipelines
-
-These vendors are the kinds of services NatAIVoice is designed to connect to when the voice automation layer is wired in.
-
-## Key Routes
-
-| Route | Purpose |
+| Area | State |
 | --- | --- |
-| `/` | Main landing page |
-| `/about` | Company and founder story |
-| `/features` | Product capability overview |
-| `/pricing` | Starter, Professional, and Enterprise plans |
-| `/contact` | Support and sales form |
-| `/login` | Sign-in page |
-| `/signup` | Trial signup page |
-| `/dashboard` | Authenticated user dashboard |
-| `/admin` | Admin area |
-| `/healthcare` | Industry landing page |
-| `/real-estate` | Industry landing page |
-| `/ecommerce` | Industry landing page |
-| `/financial` | Industry landing page |
-| `/education` | Industry landing page |
-| `/saas` | Industry landing page |
-| `/privacy` | Privacy policy |
-| `/terms` | Terms of service |
-| `/cookies` | Cookie policy |
-| `/accessibility` | Accessibility statement |
-| `/help` | Help page |
-| `/sitemap` | Site map page |
+| Marketing pages and industry landing pages | Done (see route table) |
+| Credentials signup and login (NextAuth + bcrypt) | Works; signup starts a 3-day trial |
+| Dashboard and admin pages | Work against Prisma (SQLite locally) |
+| Support tickets and contact form | Works; sends email through Resend when `RESEND_API_KEY` is set |
+| OTP send/verify | Works: Redis when `REDIS_URL` is set and up, memory fallback when not |
+| Twilio and ElevenLabs voice integration | Skeleton code only (`src/lib/integrations/`) |
+| Tests | Vitest: OTP store and code generation |
 
-## API Routes
+The voice layer is not built yet. The name and the skeletons show where it
+goes; the app is a working web SaaS MVP today.
 
-| Route | Purpose |
+## Tech stack
+
+- Next.js 15 (App Router), React 19, TypeScript
+- Tailwind CSS 4
+- Prisma 6 with SQLite locally (switch the provider to PostgreSQL for production)
+- NextAuth 4 (credentials), bcryptjs
+- ioredis for OTP codes, memory fallback
+- Resend for email
+- Vitest for tests
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser --> Next[Next.js app: pages + API routes]
+  Next --> Auth[NextAuth: credentials login]
+  Next --> Prisma[(Prisma: User, Session,\nPurchase, SupportTicket)]
+  Next --> OTP[src/lib/otp-store.ts]
+  OTP -->|REDIS_URL and up| Redis[(Redis: otp:email, 10 min)]
+  OTP -->|no Redis or error| Mem[Process memory]
+  Next -->|RESEND_API_KEY| Resend[Resend email]
+```
+
+### OTP storage
+
+`src/lib/otp-store.ts` keeps the OTP logic in one place:
+
+- `generateOtp()` returns a six-digit code.
+- With `REDIS_URL` set, codes go to Redis with a 10-minute TTL, so every
+  instance sees the same code.
+- Without `REDIS_URL`, or when Redis fails, codes go to process memory. Local
+  development needs no Redis.
+- The old route code opened a Redis connection at import time and could hang
+  when Redis was down. The new store connects lazily with a 1-second timeout
+  and falls back to memory.
+
+`POST /api/send-otp` returns `devOtp` when `RESEND_API_KEY` is not set, so you
+can test login flows locally.
+
+## Routes
+
+| Page routes | Purpose |
+| --- | --- |
+| `/`, `/about`, `/features`, `/pricing`, `/contact` | Marketing site |
+| `/healthcare`, `/real-estate`, `/ecommerce`, `/financial`, `/education`, `/saas` | Industry landing pages |
+| `/login`, `/signup`, `/dashboard`, `/admin` | App pages |
+| `/privacy`, `/terms`, `/cookies`, `/accessibility`, `/help`, `/sitemap` | Policy and help pages |
+
+| API routes | Purpose |
 | --- | --- |
 | `/api/auth/[...nextauth]` | NextAuth credentials login |
-| `/api/signup` | Creates a new user and starts the trial |
-| `/api/contact` | Saves support tickets and sends confirmation email |
-| `/api/send-otp` | Generates and sends an OTP code |
-| `/api/verify-otp` | Validates an OTP code |
-| `/api/admin/stats` | Admin statistics endpoint |
-| `/api/admin/dashboard-data` | Admin dashboard data endpoint |
-| `/api/admin/users/[id]` | Admin user management endpoint |
-| `/api/admin/tickets/[id]` | Admin support ticket endpoint |
+| `/api/signup` | Create a user and start the trial |
+| `/api/contact` | Create a support ticket and send a confirmation email |
+| `/api/send-otp` | Create and send an OTP code |
+| `/api/verify-otp` | Check and consume an OTP code |
+| `/api/admin/stats`, `/api/admin/dashboard-data` | Admin statistics |
+| `/api/admin/users/[id]`, `/api/admin/tickets/[id]` | Admin user and ticket actions |
 
-## Getting Started
-
-### 1. Install dependencies
+## Run locally
 
 ```bash
+git clone https://github.com/NatwarUpadhyay/nataivoice.git
+cd nataivoice
 npm install
-```
-
-### 2. Configure environment variables
-
-Create a `.env` file in the project root and add the variables below.
-
-```bash
-DATABASE_URL="file:./dev.db"
-NEXTAUTH_URL="http://localhost:3000"
-NEXTAUTH_SECRET="your-production-secret"
-REDIS_URL="redis://localhost:6379"
-RESEND_API_KEY="your-resend-api-key"
-```
-
-`DATABASE_URL` is required. The project uses SQLite locally by default, but the Prisma schema is ready to be switched to PostgreSQL for production.
-
-`REDIS_URL` and `RESEND_API_KEY` are optional for local development, but they enable OTP delivery and support email sending in a real environment.
-
-For the voice integration skeletons, you will also want these environment variables when you start wiring the SDKs:
-
-```bash
-TWILIO_ACCOUNT_SID=""
-TWILIO_AUTH_TOKEN=""
-TWILIO_PHONE_NUMBER=""
-ELEVENLABS_API_KEY=""
-ELEVENLABS_VOICE_ID=""
-```
-
-### 3. Prepare the database
-
-```bash
+cp .env.example .env        # then edit NEXTAUTH_SECRET
 npx prisma generate
-npx prisma db push
-```
-
-If you want sample users or demo data, run the seed script after the database is ready:
-
-```bash
-npm run seed
-```
-
-### 4. Start the development server
-
-```bash
+npx prisma db push          # creates prisma/dev.db (not tracked)
+npm run seed                # creates the demo admin user
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open <http://localhost:3000>.
 
-## Available Scripts
+`prisma/dev.db` is not in git. Each developer creates it with `db push` and
+seeds it. The seed script creates `admin@nataivoice.com`; change the password
+in `prisma/seed.ts` before any shared deployment.
 
-| Script | Description |
-| --- | --- |
-| `npm run dev` | Start the Next.js development server |
-| `npm run build` | Build the app for production |
-| `npm run start` | Run the production build |
-| `npm run lint` | Run ESLint |
-| `npm run seed` | Seed the Prisma database |
+### Environment variables
 
-## Project Structure
+| Variable | Required | Default / notes |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | `file:./dev.db` locally |
+| `NEXTAUTH_URL` | yes | `http://localhost:3000` |
+| `NEXTAUTH_SECRET` | yes | Long random string |
+| `REDIS_URL` | no | OTP in Redis; memory fallback when empty or down |
+| `RESEND_API_KEY` | no | Sends real email; without it, OTP is logged and returned as `devOtp` |
 
-```text
-src/
-	app/                App Router pages and API routes
-	components/         Reusable UI sections
-	styles/             Legacy global styles and Bootstrap assets
-public/images/        Brand and marketing assets
-prisma/               Prisma schema, seed script, and local SQLite database
+## Test and build
+
+```bash
+npm test           # vitest: OTP store and code generation
+npm run build      # production build (needs prisma generate first)
 ```
 
-## Core Behaviors
+## Docker
 
-- The homepage highlights NatAIVoice as a customer engagement and voice AI product.
-- The signup flow creates a user with a 3-day trial window.
-- The dashboard reads the authenticated session and shows trial status.
-- The contact form creates support tickets and sends confirmation emails when Resend is configured.
-- OTP endpoints store codes in Redis when available and fall back to an in-memory dev store.
-- The admin dashboard manages users, purchases, and support tickets from the database.
-- Twilio and ElevenLabs are represented as integration skeletons so the voice stack can be wired in without changing the product structure.
+```bash
+docker build -t nataivoice .
+docker run -p 3000:3000 -e DATABASE_URL="file:/data/dev.db" \
+  -e NEXTAUTH_URL="http://localhost:3000" -e NEXTAUTH_SECRET="change-me" \
+  -v nataivoice-data:/data nataivoice
+```
 
-## Notes For Production
+Run `npx prisma db push` against the same `DATABASE_URL` once to create the
+schema in the volume.
 
-- Set `NEXTAUTH_SECRET` and `NEXTAUTH_URL` before deploying.
-- Replace the SQLite datasource with PostgreSQL in `prisma/schema.prisma` when moving to production.
-- Configure `REDIS_URL` for reliable OTP storage.
-- Configure `RESEND_API_KEY` and a verified sender domain for outgoing emails.
+## Production notes
+
+- Switch `datasource db` in `prisma/schema.prisma` to PostgreSQL and run
+  migrations.
+- Set `REDIS_URL` so OTP codes are shared across instances.
+- Set `RESEND_API_KEY` and a verified sender domain.
+- Rotate the seed admin password. The seed password is for local demos only.
+
+## Roadmap
+
+- [x] OTP store with Redis-first, memory fallback, and tests
+- [x] CI (test + build), Dockerfile, `.env.example`
+- [ ] Voice agent: Twilio call flow, ElevenLabs voice, conversation logs
+- [ ] Postgres migrations
+- [ ] Playwright smoke tests and screenshots
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
