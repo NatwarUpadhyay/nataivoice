@@ -16,7 +16,6 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/ioredis": "^4.28.10",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/nodemailer": "^6.4.17",
     "bcryptjs": "^3.0.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -24,16 +23,13 @@
     "ioredis": "^5.7.0",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.539.0",
-    "next": "15.4.6",
-    "next-auth": "^4.24.11",
-    "nodemailer": "^6.9.16",
+    "next": "15.5.31",
+    "next-auth": "^4.24.15",
     "prisma": "^6.14.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "redis": "^5.8.1",
     "resend": "^6.0.1",
-    "supertokens-auth-react": "^0.49.1",
-    "supertokens-node": "^23.0.1",
     "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
@@ -43,10 +39,22 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "15.4.6",
+    "eslint-config-next": "15.5.31",
     "tailwindcss": "^4",
     "tsx": "^4.20.4",
     "typescript": "^5",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "postcss": "^8.5.35",
+    "effect": "3.22.1",
+    "deepmerge-ts": "8.0.3",
+    "minimatch@9": "11.0.23",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@typescript-eslint/type-utils": "8.77.0",
+    "@typescript-eslint/typescript-estree": "8.77.0",
+    "@typescript-eslint/utils": "8.77.0",
+    "tar": "^8.2.1"
   }
 }
